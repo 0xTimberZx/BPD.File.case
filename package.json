@@ -20,6 +20,7 @@
     "generate-pairs": "npm run generate-pairs --workspace=apps/pair-engine",
     "compute-metrics": "npm run compute-metrics --workspace=apps/pair-engine",
     "compute-ort": "npm run compute-ort --workspace=apps/ort-engine",
+    "post-alert": "npm run post-alert --workspace=apps/notifier",
     "mark-active": "npm run mark-active --workspace=apps/ort-engine --",
     "build": "npm run build --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",

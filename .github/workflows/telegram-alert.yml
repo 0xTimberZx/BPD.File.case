@@ -1,0 +1,46 @@
+name: Telegram alert (manual)
+
+# Spec 022, Phase 3: post (or rehearse) the daily ORT print without running
+# the whole pipeline. Uses the latest scored run. Dry run prints the post to
+# this log; a live run is still idempotent, so it won't double-post a day the
+# pipeline already posted.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Print the post instead of sending it
+        type: boolean
+        default: true
+      windows:
+        description: Windows to post (comma-separated, from 30, 90, 200)
+        default: "30"
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Apply migrations
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npm run migrate
+      - name: Post Telegram alert
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_GROUP_ID: ${{ secrets.TELEGRAM_GROUP_ID }}
+          TELEGRAM_THREAD_ID: ${{ vars.TELEGRAM_THREAD_ID }}
+          TERMINAL_URL: ${{ vars.TERMINAL_URL || 'https://brokerforce-six.vercel.app' }}
+          ALERT_WINDOWS: ${{ inputs.windows }}
+          ALERT_DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+        run: npm run post-alert

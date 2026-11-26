@@ -85,6 +85,22 @@ jobs:
           npm run enrich-pools-solana
           npm run compute-ort
 
+      # Spec 022, Phase 3: the day's ORT print to the Telegram group. Runs only
+      # when the core pipeline succeeded, so it never posts a stale or partial
+      # run. Idempotent per (run date, window, chat): a re-run posts nothing.
+      # A missing secret skips with a warning. Live posting is opt-in: set the
+      # repo variable ALERT_DRY_RUN to 0 (until then the post goes to this log).
+      - name: Post Telegram alert
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_GROUP_ID: ${{ secrets.TELEGRAM_GROUP_ID }}
+          TELEGRAM_THREAD_ID: ${{ vars.TELEGRAM_THREAD_ID }}
+          TERMINAL_URL: ${{ vars.TERMINAL_URL || 'https://brokerforce-six.vercel.app' }}
+          ALERT_WINDOWS: ${{ vars.ALERT_WINDOWS || '30' }}
+          ALERT_DRY_RUN: ${{ vars.ALERT_DRY_RUN || '1' }}
+        run: npm run post-alert
+
       # Market sentiment (Fear & Greed) is an INDEPENDENT cog -- it doesn't
       # feed the asset/pool/ORT chain above (regime-aware analytics on top of
       # it is separate, spec-first work). Run as its own step so a sentiment
