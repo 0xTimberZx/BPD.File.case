@@ -213,11 +213,15 @@ Historical analytics, not financial advice.
 [Open in terminal] → /ranks?w=30&range=90&asOf=2026-11-06
 ```
 
-The figures come from the same queries as `/ranks/top`, run as of the same
-date, so the post and the page it links to always agree.
+The figures come from `loadRanks` in `packages/ranks`, the same code that
+serves `GET /ranks`, run as of the same date, so the post and the page it
+links to always agree.
 
-**Configuration.** GitHub secrets: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_GROUP_ID`,
-`TERMINAL_URL`.
+**Configuration.** GitHub secrets: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_GROUP_ID`.
+Repo variables (not secret): `TERMINAL_URL` (defaults to the production URL),
+`ALERT_WINDOWS`, `ALERT_DRY_RUN` (defaults to `1` until set to `0`),
+`TELEGRAM_THREAD_ID`. The manual "Telegram alert" workflow rehearses or
+posts without running the whole pipeline.
 
 - `TELEGRAM_THREAD_ID` (optional) posts into an "Alerts" topic if the group
   uses topics.

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { fetchFrom, fitTrend, parseRanksParams, rangeStart, rollingAverage } from "./ranks.js";
+import { fetchFrom, fitTrend, parseRanksParams, rangeStart, rollingAverage } from "./helpers.js";
 
 describe("parseRanksParams", () => {
   it("reads valid URL state", () => {

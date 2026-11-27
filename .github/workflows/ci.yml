@@ -5,15 +5,24 @@ name: CI
 # run tests yet since no test suites exist for a pure scaffold; add a test job here
 # once specs start landing real implementations with real test coverage.
 
+# Docs/spec-only changes skip CI, and a newer push to a PR cancels the older
+# run, so CI stays a few minutes per change.
 on:
   push:
     branches: [main]
+    paths-ignore: ["docs/**", "specs/**", "**/*.md"]
   pull_request:
     branches: [main]
+    paths-ignore: ["docs/**", "specs/**", "**/*.md"]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
